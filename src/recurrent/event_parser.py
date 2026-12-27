@@ -24,7 +24,8 @@ else:
 # Issue #14 RE_TIME = re.compile(r'(?P<hour>\d{1,2}):?(?P<minute>\d{2})?\s?(?P<mod>am|pm)?(oclock)?')
 RE_TIME = re.compile(r'(?P<hour>\d{1,2}):?(?P<minute>\d{2})?\s?(?P<mod>am?|pm?)?(o\'?clock)?')
 RE_DEF_TIME = re.compile(r'[:apo]')             # Issue #13: Time with a ':', 'am', 'pm', or 'oclock'
-RE_AT_TIME = re.compile(r'at\s%s' % RE_TIME.pattern)
+# Exclude an entire ordinal before the hour pattern can match a shorter prefix.
+RE_AT_TIME = re.compile(r'at\s(?!\d{1,2}(?:st|nd|rd|th)\b)%s' % RE_TIME.pattern)
 RE_AT_TIME_END = re.compile(r'at\s%s$' % RE_TIME.pattern)
 RE_STARTING = re.compile(r'start(?:s|ing)?')
 RE_ENDING = re.compile(r'(?:\bend|until)(?:s|ing)?')

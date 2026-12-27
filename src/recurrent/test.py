@@ -442,6 +442,21 @@ class ParseTest(unittest.TestCase):
         ret = date.parse(string)
         self.assertIs(ret, None)
 
+    def test_ordinals_after_at_are_not_times(self):
+        for day in ('1st', '2nd', '3rd', '26th'):
+            with self.subTest(day=day):
+                event = RecurringEvent(NOW)
+                rule = event.parse('every other year at %s march' % day)
+                self.assertEqual(event.get_params(), dict(freq='yearly', interval=2,
+                                                          bymonth='3', bymonthday=day[:-2]))
+                rrule.rrulestr(rule)
+
+    def test_time_after_ordinal(self):
+        event = RecurringEvent(NOW)
+        event.parse('every year at 21st march at 1430')
+        self.assertEqual(event.get_params()['byhour'], '14')
+        self.assertEqual(event.get_params()['byminute'], '30')
+
     def test_rrule_string(self):
         string = 'every day starting feb 2'
         date = RecurringEvent(NOW)
